@@ -1,4 +1,4 @@
-package com.mycompany.mavenproject1;
+package com.tokokelontong;
 
 public abstract class Pengguna {
     protected String id;

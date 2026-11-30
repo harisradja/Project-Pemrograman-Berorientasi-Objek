@@ -1,11 +1,11 @@
-package com.mycompany.mavenproject1;
+package com.tokokelontong;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-public class Mavenproject1 {
+public class Main {
     private static final Scanner scanner = new Scanner(System.in);
     private static final List<Pengguna> daftarPengguna = new ArrayList<>();
     private static final List<Produk> daftarProduk = new ArrayList<>();

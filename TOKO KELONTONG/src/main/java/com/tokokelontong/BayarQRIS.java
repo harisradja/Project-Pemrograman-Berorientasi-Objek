@@ -1,4 +1,4 @@
-package com.mycompany.mavenproject1;
+package com.tokokelontong;
 
 public class BayarQRIS implements Pembayaran {
     private String kodeReferensi;

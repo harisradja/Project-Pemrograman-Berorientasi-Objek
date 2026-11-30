@@ -1,4 +1,4 @@
-package com.mycompany.mavenproject1;
+package com.tokokelontong;
 
 public class BayarTunai implements Pembayaran {
     private int uangDiterima;

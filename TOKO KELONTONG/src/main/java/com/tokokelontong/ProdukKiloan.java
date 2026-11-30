@@ -1,4 +1,4 @@
-package com.mycompany.mavenproject1;
+package com.tokokelontong;
 
 public class ProdukKiloan extends Produk {
     public ProdukKiloan(String kodeBarang, String nama, String kategori, int hargaPerKg, int stokGram, int stokMinimumGram) {

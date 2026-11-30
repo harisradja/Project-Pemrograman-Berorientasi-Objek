@@ -1,4 +1,4 @@
-package com.mycompany.mavenproject1;
+package com.tokokelontong;
 
 public class Kasir extends Pengguna {
     public Kasir(String id, String nama, String username, String password) {

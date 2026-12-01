@@ -29,5 +29,7 @@ public class BayarTunai implements Pembayaran{
         return uangBayar - tagihan;
     }
 
-    public double getUangBayar() { return uangBayar; }
+    public double getUangBayar() {
+        return uangBayar;
+    }
 }

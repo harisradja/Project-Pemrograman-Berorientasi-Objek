@@ -52,5 +52,7 @@ public class InventarisToko {
         return hasil;
     }
 
-    public List<Produk> getDaftarProduk() { return daftarProduk; }
+    public List<Produk> getDaftarProduk() {
+        return daftarProduk;
+    }
 }

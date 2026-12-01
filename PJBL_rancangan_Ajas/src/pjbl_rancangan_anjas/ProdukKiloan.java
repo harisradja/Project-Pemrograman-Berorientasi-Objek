@@ -28,5 +28,7 @@ public class ProdukKiloan extends Produk {
         return hargaPerKg * berat;
     }
 
-    public double getHargaPerKg() { return hargaPerKg; }
+    public double getHargaPerKg() {
+        return hargaPerKg;
+    }
 }

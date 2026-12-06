@@ -1,0 +1,5 @@
+com\tokokelontong\model\ProdukTest.class
+com\tokokelontong\payment\PembayaranTest.class
+com\tokokelontong\service\TokoKelontongIntegrationTest.class
+com\tokokelontong\repository\InMemoryRepositoryTest.class
+com\tokokelontong\model\TransaksiTest.class

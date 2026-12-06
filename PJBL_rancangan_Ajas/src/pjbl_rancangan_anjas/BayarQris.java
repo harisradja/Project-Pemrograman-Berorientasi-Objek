@@ -33,7 +33,11 @@ public class BayarQris implements Pembayaran {
             && referensi != null && !referensi.isBlank();
     }
 
-    public String getKodeQR() { return kodeQR; }
-    public String getReferensi() { return referensi; }
+    public String getKodeQR() {
+        return kodeQR;
+    }
+    public String getReferensi() {
+        return referensi;
+    }
     
 }

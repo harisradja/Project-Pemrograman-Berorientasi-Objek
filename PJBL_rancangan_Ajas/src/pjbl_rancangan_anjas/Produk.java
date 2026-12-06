@@ -46,10 +46,18 @@ public abstract class Produk {
     }
     
     // Getter
-    public String getIdProduk() { return idProduk; }
-    public String getNama() { return nama; }
-    public double getHarga() { return harga; }
-    public double getStok() { return stok; }
+    public String getIdProduk() {
+        return idProduk;
+    }
+    public String getNama() {
+        return nama;
+    }
+    public double getHarga() {
+        return harga;
+    }
+    public double getStok() {
+        return stok;
+    }
 
     /** toString() menentukan teks yang tampil saat objek di-print. */
     @Override

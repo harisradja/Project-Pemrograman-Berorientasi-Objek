@@ -37,7 +37,13 @@ public abstract class Pengguna {
     }
     
     // ---------- GETTER: cara kelas lain membaca atribut private ----------
-    public String getIdPengguna() { return idPengguna; }
-    public String getNama() { return nama; }
-    public String getUsername() { return username; }
+    public String getIdPengguna() {
+        return idPengguna;
+    }
+    public String getNama() {
+        return nama;
+    }
+    public String getUsername() {
+        return username;
+    }
 }

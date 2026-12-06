@@ -43,6 +43,10 @@ public class ProdukKemasan extends Produk implements Kadaluarsa {
         return LocalDate.now().isAfter(kadaluarsa);
     }
 
-    public String getBarcode() { return barcode; }
-    public LocalDate getKadaluarsa() { return kadaluarsa; }
+    public String getBarcode() {
+        return barcode;
+    }
+    public LocalDate getKadaluarsa() {
+        return kadaluarsa;
+    }
 }

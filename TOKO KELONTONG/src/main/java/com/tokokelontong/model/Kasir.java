@@ -1,5 +1,8 @@
-package com.tokokelontong;
+package com.tokokelontong.model;
 
+/**
+ * Aktor Kasir yang bertugas memproses transaksi penjualan harian.
+ */
 public class Kasir extends Pengguna {
     public Kasir(String id, String nama, String username, String password) {
         super(id, nama, username, password);
@@ -10,4 +13,3 @@ public class Kasir extends Pengguna {
         return "Kasir";
     }
 }
-

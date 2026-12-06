@@ -1,20 +1,46 @@
-package com.tokokelontong;
+package com.tokokelontong.ui;
 
+import com.tokokelontong.exception.DataTidakDitemukanException;
+import com.tokokelontong.exception.PembayaranGagalException;
+import com.tokokelontong.exception.StokTidakCukupException;
+import com.tokokelontong.model.Kasir;
+import com.tokokelontong.model.PemilikToko;
+import com.tokokelontong.model.Pengguna;
+import com.tokokelontong.model.Produk;
+import com.tokokelontong.model.ProdukKemasan;
+import com.tokokelontong.model.ProdukKiloan;
+import com.tokokelontong.model.Transaksi;
+import com.tokokelontong.payment.BayarQRIS;
+import com.tokokelontong.payment.BayarTunai;
+import com.tokokelontong.payment.Pembayaran;
+import com.tokokelontong.repository.Repository;
+import com.tokokelontong.service.InventarisService;
+import com.tokokelontong.service.TransaksiService;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
 
-public class Main {
-    private static final Scanner scanner = new Scanner(System.in);
-    private static final List<Pengguna> daftarPengguna = new ArrayList<>();
-    private static final List<Produk> daftarProduk = new ArrayList<>();
-    private static final List<Transaksi> riwayatTransaksi = new ArrayList<>();
-    private static int nomorUrutTransaksi = 1;
+/**
+ * Antarmuka konsol untuk interaksi Kasir dan PemilikToko.
+ */
+public class KonsolUI {
+    private final Scanner scanner = new Scanner(System.in);
+    private final Repository<Pengguna, String> penggunaRepo;
+    private final InventarisService inventarisService;
+    private final TransaksiService transaksiService;
+    private int nomorUrutTransaksi = 1;
 
-    public static void main(String[] args) {
-        isiDataAwal();
+    public KonsolUI(
+            Repository<Pengguna, String> penggunaRepo,
+            InventarisService inventarisService,
+            TransaksiService transaksiService) {
+        this.penggunaRepo = penggunaRepo;
+        this.inventarisService = inventarisService;
+        this.transaksiService = transaksiService;
+    }
 
+    public void jalankan() {
         while (true) {
             System.out.println("\n=== SISTEM KASIR & STOK TOKO KELONTONG ===");
             System.out.println("1. Login");
@@ -37,25 +63,13 @@ public class Main {
         }
     }
 
-    private static void isiDataAwal() {
-        daftarPengguna.add(new Kasir("K01", "Budi (Kasir)", "kasir", "123"));
-        daftarPengguna.add(new PemilikToko("P01", "Siti (Pemilik)", "pemilik", "123"));
-
-        LocalDate hariIni = LocalDate.now();
-        daftarProduk.add(new ProdukKemasan("BRG01", "Mi Instan", "Makanan", 3500, 50, 10, hariIni.plusMonths(6)));
-        daftarProduk.add(new ProdukKemasan("BRG02", "Minyak Goreng 1L", "Sembako", 18000, 8, 10, hariIni.plusDays(5)));
-        daftarProduk.add(new ProdukKemasan("BRG03", "Air Mineral 600ml", "Minuman", 4000, 30, 10, hariIni.plusMonths(12)));
-        daftarProduk.add(new ProdukKiloan("BRG04", "Beras Premium", "Sembako", 15000, 10000, 2000));
-        daftarProduk.add(new ProdukKiloan("BRG05", "Gula Pasir", "Sembako", 17000, 5000, 1000));
-    }
-
-    private static Pengguna prosesLogin() {
+    private Pengguna prosesLogin() {
         System.out.print("Username: ");
         String username = scanner.nextLine().trim();
         System.out.print("Password: ");
         String password = scanner.nextLine().trim();
 
-        for (Pengguna p : daftarPengguna) {
+        for (Pengguna p : penggunaRepo.semua()) {
             if (p.login(username, password)) {
                 System.out.println("Login berhasil! Selamat datang, " + p.getNama() + " [" + p.peran() + "]");
                 return p;
@@ -65,7 +79,7 @@ public class Main {
         return null;
     }
 
-    private static void menuKasir(Kasir kasir) {
+    private void menuKasir(Kasir kasir) {
         while (true) {
             System.out.println("\n--- MENU KASIR ---");
             System.out.println("1. Lihat Daftar Produk");
@@ -85,9 +99,9 @@ public class Main {
         }
     }
 
-    private static void menuPemilik(PemilikToko pemilik) {
+    private void menuPemilik(PemilikToko pemilik) {
         while (true) {
-            System.out.println("\n--- MENU PEMILIK TOKO ---");
+            System.out.println("\n--- MENU PEMILIK TOKO (" + pemilik.getNama() + ") ---");
             System.out.println("1. Lihat Daftar Produk");
             System.out.println("2. Edit Produk");
             System.out.println("3. Lihat Peringatan Stok & Kedaluwarsa");
@@ -109,7 +123,7 @@ public class Main {
         }
     }
 
-    private static void menuEditProduk() {
+    private void menuEditProduk() {
         while (true) {
             System.out.println("\n--- EDIT PRODUK ---");
             System.out.println("1. Tambah Produk Baru");
@@ -132,12 +146,12 @@ public class Main {
         }
     }
 
-    private static void tampilkanDaftarProduk() {
+    private void tampilkanDaftarProduk() {
         System.out.println("\n=== DAFTAR PRODUK ===");
         System.out.printf("%-7s %-20s %-10s %-12s %-12s %-12s%n",
                 "Kode", "Nama", "Kategori", "Harga", "Stok", "Info");
         System.out.println("----------------------------------------------------------------------------");
-        for (Produk p : daftarProduk) {
+        for (Produk p : inventarisService.semuaProduk()) {
             String hargaLabel = p instanceof ProdukKiloan
                     ? String.format("Rp%,d/kg", p.getHarga())
                     : String.format("Rp%,d/pcs", p.getHarga());
@@ -150,16 +164,7 @@ public class Main {
         }
     }
 
-    private static Produk cariProduk(String kode) {
-        for (Produk p : daftarProduk) {
-            if (p.getKodeBarang().equalsIgnoreCase(kode)) {
-                return p;
-            }
-        }
-        return null;
-    }
-
-    private static void buatTransaksi(Kasir kasir) {
+    private void buatTransaksi(Kasir kasir) {
         String noTrx = String.format("TRX-%03d", nomorUrutTransaksi++);
         Transaksi trx = new Transaksi(noTrx, kasir);
 
@@ -170,16 +175,13 @@ public class Main {
             if (kode.equalsIgnoreCase("selesai")) {
                 break;
             }
-            Produk p = cariProduk(kode);
-            if (p == null) {
-                System.out.println("Produk tidak ditemukan.");
-                continue;
-            }
-            int jumlah = bacaInt("Jumlah (" + p.satuan() + "): ");
-            if (trx.tambahItem(p, jumlah)) {
+            try {
+                Produk p = inventarisService.ambilProduk(kode);
+                int jumlah = bacaInt("Jumlah (" + p.satuan() + "): ");
+                trx.tambahItem(p, jumlah);
                 System.out.println("Ditambahkan: " + p.getNama() + " (" + jumlah + " " + p.satuan() + ")");
-            } else {
-                System.out.println("Stok tidak mencukupi! Sisa stok: " + p.getStok() + " " + p.satuan());
+            } catch (DataTidakDitemukanException | StokTidakCukupException | IllegalArgumentException e) {
+                System.out.println("Gagal menambah item: " + e.getMessage());
             }
         }
 
@@ -191,35 +193,33 @@ public class Main {
         int total = trx.hitungTotal();
         System.out.printf("\nTotal Belanja: Rp%,d%n", total);
         System.out.println("Pilih Metode Pembayaran: 1. Tunai | 2. QRIS");
-        int metode = bacaInt("Pilih: ");
+        int metodePilih = bacaInt("Pilih: ");
 
-        boolean berhasil = false;
-        if (metode == 1) {
+        Pembayaran metode;
+        if (metodePilih == 1) {
             int uang = bacaInt("Masukkan uang tunai: Rp");
-            BayarTunai tunai = new BayarTunai(uang);
-            berhasil = trx.bayar(tunai);
-            if (!berhasil) {
-                System.out.println("Pembayaran gagal! Uang tidak cukup.");
-            }
-        } else if (metode == 2) {
-            String ref = "QR-" + System.currentTimeMillis() % 100000;
-            BayarQRIS qris = new BayarQRIS(ref);
-            berhasil = trx.bayar(qris);
+            metode = new BayarTunai(uang);
+        } else if (metodePilih == 2) {
+            String ref = "QR-" + (System.currentTimeMillis() % 100000);
+            metode = new BayarQRIS(ref);
         } else {
             System.out.println("Metode pembayaran tidak valid.");
+            return;
         }
 
-        if (berhasil) {
-            riwayatTransaksi.add(trx);
+        try {
+            transaksiService.checkout(trx, metode);
             System.out.println(trx.cetakNota());
+        } catch (PembayaranGagalException | StokTidakCukupException e) {
+            System.out.println("Pembayaran gagal: " + e.getMessage());
         }
     }
 
-    private static void tambahProdukBaru() {
+    private void tambahProdukBaru() {
         System.out.println("\nJenis Produk: 1. Kemasan (pcs) | 2. Kiloan (gram)");
         int jenis = bacaInt("Pilih: ");
         System.out.print("Kode Barang: ");
-        String kode = scanner.nextLine().trim();
+        String kode = scanner.nextLine().trim().toUpperCase();
         System.out.print("Nama Produk: ");
         String nama = scanner.nextLine().trim();
         System.out.print("Kategori: ");
@@ -228,96 +228,91 @@ public class Main {
         int stok = bacaInt(jenis == 2 ? "Stok awal (gram): " : "Stok awal (pcs): ");
         int stokMin = bacaInt(jenis == 2 ? "Stok minimum (gram): " : "Stok minimum (pcs): ");
 
-        if (jenis == 1) {
-            System.out.print("Tanggal Kedaluwarsa (YYYY-MM-DD): ");
-            LocalDate exp = LocalDate.parse(scanner.nextLine().trim());
-            daftarProduk.add(new ProdukKemasan(kode, nama, kategori, harga, stok, stokMin, exp));
-        } else {
-            daftarProduk.add(new ProdukKiloan(kode, nama, kategori, harga, stok, stokMin));
+        try {
+            if (jenis == 1) {
+                System.out.print("Tanggal Kedaluwarsa (YYYY-MM-DD): ");
+                LocalDate exp = LocalDate.parse(scanner.nextLine().trim());
+                inventarisService.tambahProduk(new ProdukKemasan(kode, nama, kategori, harga, stok, stokMin, exp));
+            } else {
+                inventarisService.tambahProduk(new ProdukKiloan(kode, nama, kategori, harga, stok, stokMin));
+            }
+            System.out.println("Produk berhasil ditambahkan.");
+        } catch (DateTimeParseException | IllegalArgumentException e) {
+            System.out.println("Gagal menambah produk: " + e.getMessage());
         }
-        System.out.println("Produk berhasil ditambahkan.");
     }
 
-    private static void ubahHargaProduk() {
+    private void ubahHargaProduk() {
         tampilkanDaftarProduk();
         System.out.print("Masukkan Kode Barang: ");
-        Produk p = cariProduk(scanner.nextLine().trim());
-        if (p == null) {
-            System.out.println("Produk tidak ditemukan.");
-            return;
-        }
+        String kode = scanner.nextLine().trim();
         int hargaBaru = bacaInt("Masukkan harga baru: Rp");
-        p.setHarga(hargaBaru);
-        System.out.println("Harga " + p.getNama() + " berhasil diubah.");
+        try {
+            inventarisService.ubahHarga(kode, hargaBaru);
+            System.out.println("Harga produk " + kode.toUpperCase() + " berhasil diubah.");
+        } catch (DataTidakDitemukanException | IllegalArgumentException e) {
+            System.out.println("Gagal mengubah harga: " + e.getMessage());
+        }
     }
 
-    private static void tambahStokMasuk() {
+    private void tambahStokMasuk() {
         tampilkanDaftarProduk();
         System.out.print("Masukkan Kode Barang: ");
-        Produk p = cariProduk(scanner.nextLine().trim());
-        if (p == null) {
-            System.out.println("Produk tidak ditemukan.");
-            return;
+        String kode = scanner.nextLine().trim();
+        int tambahan = bacaInt("Jumlah stok masuk: ");
+        try {
+            inventarisService.tambahStok(kode, tambahan);
+            Produk p = inventarisService.ambilProduk(kode);
+            System.out.println("Stok " + p.getNama() + " sekarang: " + p.getStok() + " " + p.satuan());
+        } catch (DataTidakDitemukanException | IllegalArgumentException e) {
+            System.out.println("Gagal menambah stok: " + e.getMessage());
         }
-        int tambahan = bacaInt("Jumlah stok masuk (" + p.satuan() + "): ");
-        p.tambahStok(tambahan);
-        System.out.println("Stok " + p.getNama() + " sekarang: " + p.getStok() + " " + p.satuan());
     }
 
-    private static void hapusProduk() {
+    private void hapusProduk() {
         tampilkanDaftarProduk();
         System.out.print("Masukkan Kode Barang yang akan dihapus: ");
-        Produk p = cariProduk(scanner.nextLine().trim());
-        if (p == null) {
+        String kode = scanner.nextLine().trim();
+        if (inventarisService.hapusProduk(kode)) {
+            System.out.println("Produk " + kode.toUpperCase() + " berhasil dihapus.");
+        } else {
             System.out.println("Produk tidak ditemukan.");
-            return;
         }
-        daftarProduk.remove(p);
-        System.out.println("Produk " + p.getNama() + " berhasil dihapus.");
     }
 
-    private static void lihatPeringatan() {
+    private void lihatPeringatan() {
         System.out.println("\n=== PERINGATAN STOK & KEDALUWARSA ===");
         LocalDate hariIni = LocalDate.now();
-        boolean ada = false;
-        for (Produk p : daftarProduk) {
-            if (p.perluPeringatan(hariIni)) {
-                ada = true;
-                System.out.print("- " + p.getKodeBarang() + " " + p.getNama() + " -> ");
-                if (p.getStok() <= p.getStokMinimum()) {
-                    System.out.print("[Stok Menipis: " + p.getStok() + " " + p.satuan() + "] ");
-                }
-                if (p instanceof ProdukKemasan pk && pk.mendekatiKedaluwarsa(hariIni)) {
-                    System.out.print("[Mendekati/Lewat Kedaluwarsa: " + pk.getTanggalKedaluwarsa() + "]");
-                }
-                System.out.println();
-            }
-        }
-        if (!ada) {
+        List<Produk> peringatan = inventarisService.daftarPeringatan(hariIni);
+        if (peringatan.isEmpty()) {
             System.out.println("Semua stok dan tanggal kedaluwarsa aman.");
+            return;
+        }
+        for (Produk p : peringatan) {
+            System.out.print("- " + p.getKodeBarang() + " " + p.getNama() + " -> ");
+            if (p.getStok() <= p.getStokMinimum()) {
+                System.out.print("[Stok Menipis: " + p.getStok() + " " + p.satuan() + "] ");
+            }
+            if (p instanceof ProdukKemasan pk && pk.mendekatiKedaluwarsa(hariIni)) {
+                System.out.print("[Mendekati/Lewat Kedaluwarsa: " + pk.getTanggalKedaluwarsa() + "]");
+            }
+            System.out.println();
         }
     }
 
-    private static void tampilkanRekapHarian() {
+    private void tampilkanRekapHarian() {
         System.out.println("\n=== REKAP PENJUALAN HARI INI ===");
         LocalDate hariIni = LocalDate.now();
-        int totalOmzet = 0;
-        int jumlahTransaksi = 0;
-
-        for (Transaksi t : riwayatTransaksi) {
-            if (t.getWaktu().toLocalDate().equals(hariIni) && "LUNAS".equals(t.getStatus())) {
-                jumlahTransaksi++;
-                int totalTrx = t.hitungTotal();
-                totalOmzet += totalTrx;
-                System.out.printf("- %s | Total: Rp%,d%n", t.getNoTransaksi(), totalTrx);
-            }
+        List<Transaksi> rekap = transaksiService.rekapHarian(hariIni);
+        for (Transaksi t : rekap) {
+            System.out.printf("- %s | Total: Rp%,d%n", t.getNoTransaksi(), t.hitungTotal());
         }
         System.out.println("----------------------------------");
-        System.out.println("Jumlah Transaksi : " + jumlahTransaksi);
-        System.out.printf("Total Omzet      : Rp%,d%n", totalOmzet);
+        System.out.println("Jumlah Transaksi : " + rekap.size());
+        System.out.printf("Total Omzet      : Rp%,d%n", transaksiService.totalOmzetHarian(hariIni));
     }
 
-    private static int bacaInt(String prompt) {
+    private int bacaInt(String prompt) {
         while (true) {
             System.out.print(prompt);
             try {
